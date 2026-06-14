@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Reportes de gestión</h2>
+            <p>Indicadores básicos para identificar carga de trabajo, riesgo y estado de expedientes.</p>
+        </div>
+        <a class="button accent" href="{{ url_for('exportar_reportes') }}">Exportar a Excel</a>
+    </div>
+    <div class="kpi">
+        <div>
+            <span>Total de trámites</span>
+            <strong>{{ total }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="report-grid">
+    <div class="card">
+        <h3>Trámites por riesgo</h3>
+        <table>
+            {% for r in por_riesgo %}
+            <tr><td>{{ r.riesgo_retraso }}</td><td>{{ r.total }}</td></tr>
+            {% endfor %}
+        </table>
+        <div class="chart-wrapper">
+            <canvas id="graficoRiesgo"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Trámites por estado</h3>
+        <table>
+            {% for e in por_estado %}
+            <tr><td>{{ e.estado }}</td><td>{{ e.total }}</td></tr>
+            {% endfor %}
+        </table>
+        <div class="chart-wrapper">
+            <canvas id="graficoEstado"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Trámites por área</h3>
+        <table>
+            {% for a in por_area %}
+            <tr><td>{{ a.area }}</td><td>{{ a.total }}</td></tr>
+            {% endfor %}
+        </table>
+        <div class="chart-wrapper">
+            <canvas id="graficoArea"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Top trámites críticos</h2>
+    {% if criticos %}
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Ciudadano</th>
+                <th>Tipo</th>
+                <th>Área</th>
+                <th>Probabilidad</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in criticos %}
+            <tr>
+                <td><a href="{{ url_for('detalle_tramite', tramite_id=c.id) }}">{{ c.codigo }}</a></td>
+                <td>{{ c.nombres }}</td>
+                <td>{{ c.tipo_tramite }}</td>
+                <td>{{ c.area }}</td>
+                <td>{{ '%.2f'|format(c.probabilidad * 100) }}%</td>
+                <td>{{ c.estado }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No hay trámites críticos registrados.</p>
+    {% endif %}
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+    const coloresRiesgo = { "Alto": "#b3261e", "Medio": "#a15a00", "Bajo": "#1f7a4d" };
+
+    function colorPorEtiqueta(label) {
+        return coloresRiesgo[label] || "#0e5c56";
+    }
+
+    function crearGraficoBarras(idCanvas, etiquetas, valores, coloresFijos) {
+        const ctx = document.getElementById(idCanvas);
+        if (!ctx || etiquetas.length === 0) return;
+
+        const colores = coloresFijos
+            ? etiquetas.map(colorPorEtiqueta)
+            : etiquetas.map((_, i) => `hsl(${(i * 47) % 360}, 45%, 45%)`);
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: etiquetas,
+                datasets: [{
+                    label: "Total de trámites",
+                    data: valores,
+                    backgroundColor: colores,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+
+    crearGraficoBarras(
+        "graficoRiesgo",
+        {{ grafico_riesgo.labels | tojson }},
+        {{ grafico_riesgo.valores | tojson }},
+        true
+    );
+    crearGraficoBarras(
+        "graficoEstado",
+        {{ grafico_estado.labels | tojson }},
+        {{ grafico_estado.valores | tojson }},
+        false
+    );
+    crearGraficoBarras(
+        "graficoArea",
+        {{ grafico_area.labels | tojson }},
+        {{ grafico_area.valores | tojson }},
+        false
+    );
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card login-card">
+    <div class="section-header">
+        <div>
+            <h2>Iniciar sesión</h2>
+            <p>Ingrese sus credenciales para acceder al sistema de trámites.</p>
+        </div>
+    </div>
+
+    <form method="post" class="form-grid">
+        <label class="full">Usuario
+            <input type="text" name="usuario" required placeholder="Ej. admin" autofocus>
+        </label>
+        <label class="full">Contraseña
+            <input type="password" name="password" required placeholder="••••••••">
+        </label>
+        <div class="full actions">
+            <button class="button" type="submit">Ingresar</button>
+        </div>
+    </form>
+
+    <div class="login-hint">
+        <h3>Usuarios de prueba</h3>
+        <p><strong>admin</strong> / admin123</p>
+        <p><strong>mesadepartes</strong> / mesa123</p>
+        <p><strong>trabajador</strong> / trabajo123</p>
+    </div>
+</section>
+{% endblock %}

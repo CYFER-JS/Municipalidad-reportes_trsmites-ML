@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Listado de trámites</h2>
+            <p>Expedientes registrados y evaluados por el modelo de Machine Learning.</p>
+        </div>
+        {% if usuario_actual.rol in ['administrador', 'mesa_de_partes'] %}
+        <a class="button" href="{{ url_for('registrar') }}">Nuevo trámite</a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por DNI o código de expediente (Ej. 71234567 o YAU-20260101120000)">
+        <button class="button" type="submit">Buscar</button>
+        {% if busqueda %}
+            <a class="button secondary" href="{{ url_for('index') }}">Limpiar</a>
+        {% endif %}
+    </form>
+
+    {% if tramites %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Área</th>
+                    <th>Riesgo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tramites %}
+                <tr>
+                    <td>{{ t.codigo }}</td>
+                    <td>{{ t.nombres }}</td>
+                    <td>{{ t.tipo_tramite }}</td>
+                    <td>{{ t.area }}</td>
+                    <td><span class="badge riesgo-{{ t.riesgo_retraso|lower }}">{{ t.riesgo_retraso }}</span></td>
+                    <td>{{ t.prioridad }}</td>
+                    <td>{{ t.estado }}</td>
+                    <td>{{ t.fecha_registro }}</td>
+                    <td><a href="{{ url_for('detalle_tramite', tramite_id=t.id) }}">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% elif busqueda %}
+        <p>No se encontraron trámites para "<strong>{{ busqueda }}</strong>".</p>
+    {% else %}
+        <p>No hay trámites registrados todavía.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'Municipalidad de Yau - Sistema ML' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <h1>Sistema Inteligente de Trámites</h1>
+            <p>Municipalidad Provincial de Yau</p>
+        </div>
+        {% if usuario_actual.id %}
+        <nav>
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Trámites</a>
+            {% if usuario_actual.rol in ['administrador', 'mesa_de_partes'] %}
+            <a href="{{ url_for('registrar') }}" class="{{ 'active' if request.endpoint == 'registrar' }}">Registrar</a>
+            <a href="{{ url_for('reportes') }}" class="{{ 'active' if request.endpoint == 'reportes' }}">Reportes</a>
+            {% endif %}
+        </nav>
+        <div class="user-box">
+            <div>
+                <strong>{{ usuario_actual.nombre }}</strong>
+                <span>{{ ROLES_LABELS.get(usuario_actual.rol, usuario_actual.rol) }}</span>
+            </div>
+            <a class="button secondary" href="{{ url_for('logout') }}">Salir</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
